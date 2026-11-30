@@ -23,28 +23,21 @@ void producer() {
     int event_counter = 1;
 
     while (true) {
-        // Имитация времени на генерацию данных
-        std::this_thread::sleep_for(std::chrono::milliseconds(400));
-
         std::unique_lock<std::mutex> lock(mtx);
 
         if (stopping) {
+            lock.unlock();
             break;
         }
-
-        if (ready) {
-            lock.unlock();
-            continue;
+       if (!ready) {
+            Event* new_event = new Event{event_counter++, "Полезная нагрузка"};
+            shared_data = new_event;
+            ready = true;
+            std::cout << "[Поставщик] Событие #" << shared_data->id << " предоставлено\n";
+            cv.notify_one();
         }
-
-        Event* new_event = new Event{ event_counter++, "Полезная нагрузка" };
-
-        shared_data = new_event;
-        ready = true;
-
-        std::cout << "[Поставщик] Событие #" << shared_data->id << " предоставлено\n";
-
-        cv.notify_one();
+        lock.unlock();
+        std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 }
 
