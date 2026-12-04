@@ -9,7 +9,6 @@
 #include <sys/select.h>
 #include <cerrno>
 
-// Слайд 14
 volatile sig_atomic_t was_sighup = 0;
 
 static void sighup_handler(int signal_number) {
