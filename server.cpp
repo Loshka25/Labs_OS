@@ -94,15 +94,14 @@ int main() {
 
         if (result == -1) {
             if (errno == EINTR) {
+                if (was_sighup) {  
+                    std::cout << "[Signal] Received SIGHUP." << std::endl;
+                    was_sighup = 0;
+                }
                 continue;
             }
             perror("pselect");
             break;
-        }
-
-        if (was_sighup) {
-            std::cout << "[Signal] Received SIGHUP." << std::endl;
-            was_sighup = 0;
         }
 
         if (FD_ISSET(server_fd, &read_fds)) {
